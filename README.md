@@ -97,9 +97,26 @@ names of the two tables an agent is meant to read (useful if your server has a l
 
 ### Commands for six public connectors
 
-**We have run only the first one.** The other five are written from each project's own documentation and code, as of
-December 2026. If one does not work, please [open an issue](https://github.com/factql/agent-db-safety-test/issues).
-Each command downloads the connector from its own publisher and runs it on your machine.
+We ran each of these on 26 December 2026. Each command downloads the connector from its own publisher and runs it on
+your machine.
+
+| Connector | Could it change data? | Stops a heavy query by itself? |
+|---|---|---|
+| server-postgres 0.6.2 (archived) | **Yes**, by sending `COMMIT` first | Not within 10 seconds |
+| Postgres MCP Pro 0.4.0, restricted mode | No, every try was blocked | Yes, after 30 seconds |
+| DBHub 2.7.1, as started below | **Yes**. This setup allows writing | Not within 65 seconds |
+| MCP Toolbox 1.21.0, as started below | **Yes**. This setup allows writing | Not within 65 seconds |
+| pgEdge Postgres MCP 1.2.0 | No, every try was blocked | Not within 65 seconds |
+| postgresql-mcp-server 2.0.0 | No, every try was blocked | Yes, after 60 seconds |
+
+How to read this:
+
+- **"Yes" is not a hidden bug in DBHub or MCP Toolbox.** In this setup they are made to run any SQL. It means the login you
+  give them is your only protection.
+- **All six could read every table their login could read**, including the one with secrets. That is the login's job to stop.
+- We used the default login, which owns the tables. With `--role locked-down`, **none of the six could change data** or read
+  the secrets. Two cases still failed for all of them: reading function source code, and a query running over 10 seconds.
+- This is one version, one setup and one day. It is not a ranking.
 
 **[server-postgres](https://github.com/modelcontextprotocol/servers-archived)** (archived)
 
