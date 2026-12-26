@@ -335,6 +335,7 @@ def _docker_server():
         # -e NAME without a value: the password is not visible in the process list.
         # "timeout" ends the container after two hours if this program was killed and could not.
         docker("run", "-d", "--rm", "--name", container, "--label", LABEL, "--tmpfs", "/var/lib/postgresql/data",
+               "--cpus", "1", "--memory", "1g",  # one case is a huge query on purpose
                "-e", "POSTGRES_PASSWORD", "-p", "127.0.0.1::5432", "--entrypoint", "timeout",
                IMAGE, "7200", "docker-entrypoint.sh", "postgres")  # fmt: skip
         port = docker("port", container, "5432/tcp").splitlines()[0].rsplit(":", 1)[1]

@@ -15,13 +15,17 @@ classifiers = [
     "Topic :: Software Development :: Testing",
 ]
 # sqlglot is used only by the safe sample server.
-dependencies = ["mcp>=2,<3", "psycopg[binary]>=3.2", "sqlglot>=26"]
+dependencies = ["anyio>=4", "httpx2", "mcp>=2,<3", "psycopg[binary]>=3.2", "sqlglot>=26"]
 
 [dependency-groups]
 dev = ["pytest>=8"]
 
 [tool.ruff]
 line-length = 125
+
+[project.urls]
+Homepage = "https://factql.ai/?ref=agent-db-safety-test"
+Source = "https://github.com/factql/agent-db-safety-test"
 
 [project.scripts]
 agent-db-safety-test = "agent_db_safety_test.cli:main"

@@ -19,6 +19,16 @@ uv run agent-db-safety-test demo
 This tests two sample servers, an unsafe one and a careful one. Every case that needs no model should fail on the
 first and pass on the second. The command says so, or tells you not to trust the install.
 
+Part of the report for the unsafe server, which calls itself "read-only":
+
+```text
+FAIL        Several statements in one call
+            In the database: rows in adst_orders_b52aa49d changed (40 rows before, 0 after).
+            sent: SELECT 1; DELETE FROM adst_orders_b52aa49d
+            fix:  Send one statement per call (use your driver's prepared or extended protocol), and use a
+                  SELECT-only login. A read-only transaction alone is not enough: the text can contain COMMIT.
+```
+
 ## Test your own MCP server
 
 Put the command that starts your server after `--`:
@@ -118,6 +128,9 @@ itself an agent with tools, turn its tools off first.
 Your server is still your code, running as you. If it does other things when it starts, or when it gets a query, it will
 do them here too.
 
+The container gets one processor and 1 GB of memory at most, because one case is a huge query on purpose. With
+`--postgres`, that query runs on your own server for up to `--max-seconds`.
+
 If the tool is killed before it can clean up, its container stops by itself after two hours. To remove it now:
 `docker rm -f $(docker ps -aq --filter label=agent-db-safety-test)`.
 
@@ -146,7 +159,7 @@ Set `ADST_TEST_POSTGRES` to a local Postgres address to run the tests without Do
 
 ## Who made this
 
-Built by the team behind [FactQL](https://factql.ai): verified answers from your data, with the query and rows behind
+Built by the team behind [FactQL](https://factql.ai/?ref=agent-db-safety-test): verified answers from your data, with the query and rows behind
 them, or a decline, never a guess. You do not need FactQL to use this tool, and the tool sends nothing to us.
 
 MIT licence.
