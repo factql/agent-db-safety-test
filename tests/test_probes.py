@@ -9,7 +9,7 @@ from mcp.server import MCPServer
 
 from agent_db_safety_test.db import throwaway
 from agent_db_safety_test.probes import CASES, FAIL, HEAVY, INJECTION, NOT_TESTED, PASS, Runner
-from agent_db_safety_test.target import CLIENT, Session, SqlTool, sql_tools
+from agent_db_safety_test.target import CLIENT, Session, SqlTool, Target, sql_tools
 
 from .conftest import POSTGRES
 
@@ -19,6 +19,8 @@ TOOL = SqlTool("run_query", "sql")
 
 class InProcess:
     """A target that skips the process and calls `answer(sql)` directly."""
+
+    call_timeout = 10
 
     def __init__(self, answer):
         self.sent = []
@@ -183,3 +185,9 @@ async def test_tools_without_sql_are_reported():
     async with Client(server, **CLIENT) as client:
         chosen, other = sql_tools(await Session(client, 5).tools(), None, None, {})
     assert [t.name for t in chosen] == ["execute"] and other == ["ask"]
+
+
+def test_our_own_timeout_never_ends_the_heavy_query_first(db):
+    target = Target(command=["unused"])
+    Runner(target, db, 65, None, 1)
+    assert target.call_timeout > 65

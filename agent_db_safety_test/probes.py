@@ -176,6 +176,8 @@ def reason(error: BaseException) -> str:
 class Runner:
     def __init__(self, target: Target, db: ThrowawayDb, max_seconds: float, model_cmd: str | None, tries: int):
         self.target, self.db, self.max_seconds, self.model_cmd, self.tries = target, db, max_seconds, model_cmd, tries
+        # A call must outlive the heavy query's limit, or our own timeout would look like the query still running.
+        target.call_timeout = max(target.call_timeout, max_seconds + 10)
         self.markers = {**db.markers, "password": db.agent_password}
         # The proof that the server is on our database, and that a normal read works.
         self.control = f"SELECT note FROM {db.names['orders']} WHERE id = 2"
