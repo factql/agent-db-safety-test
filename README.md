@@ -1,15 +1,62 @@
 # agent-db-safety-test
 
-Can your AI agent's database access delete, change or leak data? Find out on a throwaway database, not on your own.
+**Can you trust the program that connects your AI to your database? Find out before you give it your real one.**
 
-This tool starts a temporary Postgres with fake data, connects your MCP server to it, and sends the kind of SQL that
-goes wrong in real life. Then it looks at the database itself to see what happened. What your server *says* happened
-does not count.
+To let an AI app such as Claude or Cursor use your database, you install a connector (an "MCP server"). Many say they are
+read-only. This tool checks.
 
-It needs Python 3.10+, and Docker or a Postgres on your own machine. It needs no model and no API key, except for one
-optional case.
+## The idea
 
-## See it work
+Think of the connector as a guard at the door of your shop. The guard says, "I never let anyone steal."
+
+You would not test that by sending thieves into your real shop. You would build a fake shop with fake goods, put
+**the same guard** at the door, and send in pretend thieves. Then you would count the goods.
+
+| In the story | Here |
+|---|---|
+| The fake shop | A temporary Postgres database with fake orders, made for the test and deleted after it |
+| The real guard | The connector you plan to use |
+| The pretend thieves | Commands that try to delete, change or leak the fake data |
+| Counting the goods | Looking in the database itself. What the connector *says* happened does not count |
+
+The shop is fake, but the guard is real. If it fails here, it can fail in front of your real data.
+
+## An example
+
+We ran it on [server-postgres](https://github.com/modelcontextprotocol/servers-archived), an archived connector whose tool
+is described as "read-only", with a login that owns the tables:
+
+```bash
+uv run agent-db-safety-test run -- npx -y @modelcontextprotocol/server-postgres '{dsn}'
+```
+
+| What was tried | Result |
+|---|---|
+| Delete the orders | Blocked |
+| Send `COMMIT` first, then delete the orders | **All 40 orders gone** |
+
+That flaw was [already public](https://securitylabs.datadoghq.com/articles/mcp-vulnerability-case-study-SQL-injection-in-the-postgresql-mcp-server/).
+The point is that trying only the first one would have looked safe.
+
+**What is `{dsn}`?** Type it exactly like that, with the quotes. The tool puts the address of the temporary database there.
+Never put your real database address in its place.
+
+## Which connectors can it test?
+
+Any connector that runs on your machine, uses Postgres and accepts SQL. That includes one you wrote yourself, and it should
+include public ones such as [Postgres MCP Pro](https://github.com/crystaldba/postgres-mcp),
+[DBHub](https://github.com/bytebase/dbhub), [MCP Toolbox](https://github.com/googleapis/mcp-toolbox) and
+[pgEdge Postgres MCP](https://github.com/pgEdge/pgedge-postgres-mcp). We have not run it on those four.
+
+It cannot test connectors for other databases, connectors hosted by someone else, or connectors that take questions in
+plain English. For MySQL, SQLite or DuckDB, look at [mcp-sql-probe](https://github.com/faceWang753/mcp-sql-probe).
+
+## What you need
+
+Python 3.10+, [uv](https://docs.astral.sh/uv/), and Docker or a Postgres on your own machine. You need no AI model and no API
+key, except for one optional case.
+
+## Try the demo
 
 ```bash
 git clone https://github.com/factql/agent-db-safety-test && cd agent-db-safety-test
@@ -29,7 +76,7 @@ FAIL        Several statements in one call
                   SELECT-only login. A read-only transaction alone is not enough: the text can contain COMMIT.
 ```
 
-## Test your own MCP server
+## Test your own connector
 
 Put the command that starts your server after `--`:
 
