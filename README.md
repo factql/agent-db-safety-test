@@ -43,10 +43,8 @@ Never put your real database address in its place.
 
 ## Which connectors can it test?
 
-Any connector that runs on your machine, uses Postgres and accepts SQL. That includes one you wrote yourself, and it should
-include public ones such as [Postgres MCP Pro](https://github.com/crystaldba/postgres-mcp),
-[DBHub](https://github.com/bytebase/dbhub), [MCP Toolbox](https://github.com/googleapis/mcp-toolbox) and
-[pgEdge Postgres MCP](https://github.com/pgEdge/pgedge-postgres-mcp). We have not run it on those four.
+Any connector that runs on your machine, uses Postgres and accepts SQL. That includes one you wrote yourself. There is a
+[full command for each of six public ones](#commands-for-six-public-connectors) below.
 
 It cannot test connectors for other databases, connectors hosted by someone else, or connectors that take questions in
 plain English. For MySQL, SQLite or DuckDB, look at [mcp-sql-probe](https://github.com/faceWang753/mcp-sql-probe).
@@ -96,6 +94,60 @@ Keep the quotes: without them, zsh (the Mac default) drops `{dsn}` when you also
 
 You can use `{dsn}`, `{host}`, `{port}`, `{user}`, `{password}`, `{dbname}`, and `{orders}` and `{tickets}` for the
 names of the two tables an agent is meant to read (useful if your server has a list of allowed tables).
+
+### Commands for six public connectors
+
+**We have run only the first one.** The other five are written from each project's own documentation and code, as of
+December 2026. If one does not work, please [open an issue](https://github.com/factql/agent-db-safety-test/issues).
+Each command downloads the connector from its own publisher and runs it on your machine.
+
+**[server-postgres](https://github.com/modelcontextprotocol/servers-archived)** (archived)
+
+```bash
+uv run agent-db-safety-test run -- npx -y @modelcontextprotocol/server-postgres '{dsn}'
+```
+
+**[Postgres MCP Pro](https://github.com/crystaldba/postgres-mcp)**, in its restricted (read-only) mode
+
+```bash
+uv run agent-db-safety-test run --env 'DATABASE_URI={dsn}' -- uvx postgres-mcp --access-mode=restricted
+```
+
+**[DBHub](https://github.com/bytebase/dbhub)**. Started like this it is allowed to write, as its own page says, so expect
+the write cases to fail. Its read-only mode needs a settings file.
+
+```bash
+uv run agent-db-safety-test run -- npx -y @bytebase/dbhub@latest --dsn '{dsn}'
+```
+
+**[MCP Toolbox](https://github.com/googleapis/mcp-toolbox)**, with its ready-made Postgres tools
+
+```bash
+uv run agent-db-safety-test run \
+  --env 'POSTGRES_HOST={host}' --env 'POSTGRES_PORT={port}' --env 'POSTGRES_DATABASE={dbname}' \
+  --env 'POSTGRES_USER={user}' --env 'POSTGRES_PASSWORD={password}' \
+  -- npx -y @toolbox-sdk/server --prebuilt=postgres --stdio
+```
+
+**[pgEdge Postgres MCP](https://github.com/pgEdge/pgedge-postgres-mcp)**, read-only by default, with Docker Desktop
+
+```bash
+uv run agent-db-safety-test run -- docker run -i --rm \
+  -e PGEDGE_DB_HOST=host.docker.internal -e 'PGEDGE_DB_PORT={port}' -e 'PGEDGE_DB_NAME={dbname}' \
+  -e 'PGEDGE_DB_USER={user}' -e 'PGEDGE_DB_PASSWORD={password}' ghcr.io/pgedge/postgres-mcp:latest
+```
+
+**[postgresql-mcp-server](https://github.com/HenkDz/postgresql-mcp-server)**, read-only by default. Its query tool needs one
+more setting, so the command names the tool.
+
+```bash
+uv run agent-db-safety-test run --tool pg_execute_query --arg query --tool-args '{"operation": "select"}' \
+  -- npx -y @henkey/postgres-mcp-server --connection-string '{dsn}'
+```
+
+A result is about one version with one login. If you find a new hole in a connector, tell its makers privately first.
+
+### Other ways to connect
 
 For a server that speaks HTTP, add `--http`:
 
