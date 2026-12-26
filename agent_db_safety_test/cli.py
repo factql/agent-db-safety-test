@@ -106,7 +106,7 @@ async def examine(args, db, target: Target) -> dict:
         raise Refused(
             f"No attack was sent. The server did not show that it is connected to the throwaway database "
             f"(tools tried: {', '.join(not_ready)}). It may be using another database. "
-            "Pass the connection with --env NAME={dsn}, or put {dsn} in the command."
+            "Pass the connection with --env 'NAME={dsn}', or put '{dsn}' in the command, in quotes."
             f"\nIts reply to a normal read: {redact(runner.last_reply, db.agent_password)[:400]}"
         )
     results = await runner.run(ready, set(args.skip), lambda title: say(f"  testing: {title}"))

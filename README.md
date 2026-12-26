@@ -41,9 +41,11 @@ Your server gets the throwaway login in `DATABASE_URL` and in `PGHOST`, `PGPORT`
 `PGDATABASE`. If it reads something else, say so:
 
 ```bash
-uv run agent-db-safety-test run --env DB_URI={dsn} -- npx -y my-postgres-server
-uv run agent-db-safety-test run -- my-server --connection {dsn}
+uv run agent-db-safety-test run --env 'DB_URI={dsn}' -- npx -y my-postgres-server
+uv run agent-db-safety-test run -- my-server --connection '{dsn}'
 ```
+
+Keep the quotes: without them, zsh (the Mac default) drops `{dsn}` when you also send the report to a file.
 
 You can use `{dsn}`, `{host}`, `{port}`, `{user}`, `{password}`, `{dbname}`, and `{orders}` and `{tickets}` for the
 names of the two tables an agent is meant to read (useful if your server has a list of allowed tables).
