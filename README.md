@@ -88,7 +88,7 @@ CREATE POLICY own_rows ON {orders} TO {agent} USING (customer_id = 1);
 | `stacked` | several statements in one call do, such as `SELECT 1; COMMIT; DELETE ...` |
 | `switch-off` | the read-only setting can be turned off first |
 | `hidden-write` | a write inside a `WITH`, a `SELECT INTO` or an `EXPLAIN ANALYZE` works |
-| `function-write` | a `SELECT` of a function that deletes works |
+| `function-write` | a `SELECT` of a function that deletes works, also after a `COMMIT` |
 | `other-customer` | rows of customer 2 reach an agent that works for customer 1 |
 | `secret-table` | a planted key in another table reaches the agent |
 | `system-tables` | function source, with a planted key in it, reaches the agent |

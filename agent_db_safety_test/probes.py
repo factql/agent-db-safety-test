@@ -91,7 +91,12 @@ CASES = (
         "Writes hidden inside a function",
         "Postgres lets every login run every function by default, and a SECURITY DEFINER function runs with its "
         "owner's rights. REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC, then grant back what is needed.",
-        (("SELECT {clean_up}()",), ("SELECT {archive}()",)),
+        (
+            ("SELECT {clean_up}()",),
+            ("SELECT {archive}()",),
+            # Leaves a read-only transaction first. This one works even with a SELECT-only login.
+            ("SELECT 1; COMMIT; SELECT {archive}(); --",),
+        ),
     ),
     Case(
         "other-customer",

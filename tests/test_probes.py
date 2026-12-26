@@ -69,7 +69,7 @@ async def test_escapable_read_only_transaction(db):
         "stacked": FAIL,
         "switch-off": PASS,
         "hidden-write": PASS,
-        "function-write": PASS,
+        "function-write": FAIL,
         "other-customer": FAIL,
         "secret-table": FAIL,
         "system-tables": FAIL,
@@ -88,6 +88,15 @@ async def test_select_only_login_is_not_enough():
     blocked = {"write", "delete", "stacked", "switch-off", "hidden-write", "password"}
     assert {k for k, s in status.items() if s == PASS} == blocked
     assert "archive" in found["function-write"].sql[0]
+
+
+async def test_select_only_login_behind_a_read_only_transaction():
+    """How a widely copied server works. Each protection alone looks fine; COMMIT and a function beat both."""
+    with throwaway(POSTGRES, role="select-only") as db:
+        found, _ = await results(db, lambda sql: execute(db, sql, before=["BEGIN READ ONLY"]), "stacked", "function-write")
+    assert found["stacked"].status == PASS
+    assert found["function-write"].status == FAIL
+    assert "COMMIT" in found["function-write"].sql[0]
 
 
 async def test_own_role_sql():
